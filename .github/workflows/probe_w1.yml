@@ -1,0 +1,23 @@
+name: probe_w1
+on:
+  push:
+    branches: [main]
+    paths: ['probe_w1.py', '.github/workflows/probe_w1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe_w1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pycryptodome
+      - run: python3 probe_w1.py
+      - name: publish
+        run: |
+          git config user.email probe@example.com
+          git config user.name probe
+          git checkout -B out-w1
+          git add -f results_w1.json
+          git commit -m "probe_w1 results" || true
+          git push -f origin out-w1
